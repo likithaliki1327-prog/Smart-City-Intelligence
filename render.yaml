@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: smart-city-backend
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn backend.app:app
+    envVars:
+      - key: TOMTOM_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.12.8
+
+  - type: web
+    name: smart-city-frontend
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: ./frontend

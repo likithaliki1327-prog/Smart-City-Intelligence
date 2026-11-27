@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1d">
+    <title>Smart City Intelligence | Bengaluru</title>
+
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo">SC</div>
+            <div>
+                <h2>SMART CITY</h2>
+                <span>INTELLIGENCE</span>
+            </div>
+            <button class="close-sidebar" id="closeSidebar" aria-label="Close menu">×</button>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+        <nav class="navigation">
+            <a href="#overview" class="nav-link active" data-section="overview">
+                <span>▦</span> Overview
+            </a>
+            <a href="#traffic" class="nav-link" data-section="traffic">
+                <span>⌁</span> Traffic Intelligence
+            </a>
+            <a href="#route" class="nav-link" data-section="route">
+                <span>➤</span> Route Planner
+            </a>
+            <a href="#reports" class="nav-link" data-section="reports">
+                <span>＋</span> Citizen Reports
+            </a>
+            <a href="#nearby" class="nav-link" data-section="nearby">
+                <span>⌖</span> Nearby Services
+            </a>
+            <a href="#analytics" class="nav-link" data-section="analytics">
+                <span>▥</span> City Analytics
+            </a>
+            <a href="#alerts" class="nav-link" data-section="alerts">
+                <span>♢</span> City Alerts
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="city-card">
+                <div class="city-card-icon">⌖</div>
+                <div>
+                    <strong>Bengaluru</strong>
+                    <small>Karnataka, India</small>
+                </div>
+                <span class="live-dot"></span>
+            </div>
+            <div class="sidebar-footer">SMART CITY PROJECT · 2026</div>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+                <div>
+                    <div class="breadcrumb">SMART CITY / <span id="breadcrumbCurrent">OVERVIEW</span></div>
+                    <h1 id="pageTitle">City Overview</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="system-status">
+                    <span class="live-dot"></span>
+                    <span id="connectionStatus">Connecting...</span>
+                </div>
+                <button class="icon-button" id="refreshBtn" title="Refresh dashboard">⟳</button>
+                <div class="date-display" id="currentDate">BENGALURU</div>
+            </div>
+        </header>
+
+        <div class="content-area">
+
+            <!-- OVERVIEW -->
+            <section class="page-section active" id="overview">
+                <div class="welcome-row">
+                    <div>
+                        <p class="eyebrow">CITY MONITORING PLATFORM</p>
+                        <h2>Good day, Bengaluru <span class="wave">✦</span></h2>
+                        <p class="muted">A unified view of urban mobility, incidents and city intelligence.</p>
+                    </div>
+                    <div class="live-pill"><span class="live-dot"></span> LIVE MONITORING</div>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Total Incidents</span><span class="stat-icon red">⚠</span></div>
+                        <strong id="totalIncidents">--</strong>
+                        <small>Reported traffic incidents</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Traffic Jams</span><span class="stat-icon orange">⌁</span></div>
+                        <strong id="jamCount">--</strong>
+                        <small>Congestion events detected</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Road Closures</span><span class="stat-icon red">⊘</span></div>
+                        <strong id="closureCount">--</strong>
+                        <small>Road closure incidents</small>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span>Road Works</span><span class="stat-icon blue">⚒</span></div>
+                        <strong id="roadWorksCount">--</strong>
+                        <small>Construction and maintenance</small>
+                    </article>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CITY-WIDE VIEW</p>
+                        <h3>Live Traffic Overview</h3>
+                    </div>
+                    <button class="outline-button" data-go="traffic">Explore traffic →</button>
+                </div>
+
+                <div class="overview-map-card">
+                    <div class="map-card-heading">
+                        <div>
+                            <strong>Bengaluru Traffic Map</strong>
+                            <p class="muted">Live incidents and traffic conditions</p>
+                        </div>
+                        <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+                    </div>
+                    <div id="overviewMap" class="overview-map"></div>
+                </div>
+
+                <div class="two-column">
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">LATEST UPDATES</p><h3>Recent Incidents</h3></div>
+                            <button class="text-button" data-go="traffic">View all</button>
+                        </div>
+                        <div id="recentIncidents" class="recent-list">
+                            <div class="empty-state">Loading traffic incidents...</div>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">CITY STATUS</p><h3>System Overview</h3></div>
+                        </div>
+                        <div class="system-list">
+                            <div><span class="system-indicator"></span><span>Traffic data service</span><strong id="trafficServiceStatus">Checking</strong></div>
+                            <div><span class="system-indicator"></span><span>Map service</span><strong>Ready</strong></div>
+                            <div><span class="system-indicator"></span><span>Citizen reporting</span><strong>Available</strong></div>
+                            <div><span class="system-indicator"></span><span>City analytics</span><strong>Available</strong></div>
+                        </div>
+                        <div class="system-note">Live data availability depends on the connected traffic provider.</div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- TRAFFIC -->
+            <section class="page-section" id="traffic">
+                <div class="page-intro">
+                    <p class="eyebrow">REAL-TIME MOBILITY</p>
+                    <h2>Traffic Intelligence</h2>
+                    <p class="muted">Monitor traffic incidents and road conditions across Bengaluru.</p>
+                </div>
+
+                <div class="traffic-toolbar">
+                    <div class="filter-group">
+                        <label class="filter-chip"><input type="checkbox" class="incident-filter" value="jam" checked> <span class="legend-dot jam"></span> Traffic Jams</label>
+                        <label class="filter-chip"><input type="checkbox" class="incident-filter" value="roadClosed" checked> <span class="legend-dot closure"></span> Road Closures</label>
+                        <label class="filter-chip"><input type="checkbox" class="incident-filter" value="roadWorks" checked> <span class="legend-dot works"></span> Road Works</label>
+                    </div>
+                    <button class="outline-button" id="resetMapBtn">Reset map</button>
+                </div>
+
+                <div class="map-layout">
+                    <div class="large-map-wrap">
+                        <div id="map"></div>
+                        <div class="map-status" id="mapStatus">Connecting to live traffic...</div>
+                        <div class="map-legend">
+                            <span><i class="legend-dot jam"></i> Jam</span>
+                            <span><i class="legend-dot closure"></i> Closure</span>
+                            <span><i class="legend-dot works"></i> Road works</span>
+                        </div>
+                    </div>
+
+                    <aside class="map-side-panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">LIVE DATA</p><h3>Incident Summary</h3></div>
+                            <span class="live-dot"></span>
+                        </div>
+                        <div class="mini-stat"><span>All incidents</span><strong id="mapTotal">--</strong></div>
+                        <div class="mini-stat"><span>Traffic jams</span><strong id="mapJams">--</strong></div>
+                        <div class="mini-stat"><span>Road closures</span><strong id="mapClosures">--</strong></div>
+                        <div class="mini-stat"><span>Road works</span><strong id="mapWorks">--</strong></div>
+                        <div class="panel-divider"></div>
+                        <h4>Nearby incidents</h4>
+                        <div id="incidentList" class="incident-list">
+                            <div class="empty-state">Waiting for traffic data...</div>
+                        </div>
+                    </aside>
+                </div>
+                <div id="incidentDetails" class="panel incident-details hidden"></div>
+            </section>
+
+            <!-- ROUTE PLANNER -->
+            <section class="page-section" id="route">
+                <div class="page-intro">
+                    <p class="eyebrow">SMART MOBILITY</p>
+                    <h2>Route Planner</h2>
+                    <p class="muted">Find a route using live traffic-aware routing.</p>
+                </div>
+
+                <div class="route-layout">
+                    <div class="panel route-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">PLAN YOUR JOURNEY</p><h3>Journey Details</h3></div><span class="route-icon">➤</span></div>
+
+                        <div class="route-inputs">
+                            <div class="route-field">
+                                <label for="originInput">Starting point</label>
+                                <div class="input-with-icon"><span class="origin-dot"></span><input id="originInput" type="text" placeholder="Search starting location" autocomplete="off"></div>
+                                <div id="originResults" class="suggestion-list"></div>
+                            </div>
+                            <div class="route-field">
+                                <label for="destinationInput">Destination</label>
+                                <div class="input-with-icon"><span class="destination-dot"></span><input id="destinationInput" type="text" placeholder="Search destination" autocomplete="off"></div>
+                                <div id="destinationResults" class="suggestion-list"></div>
+                            </div>
+                        </div>
+
+                        <button class="outline-button full-button" id="currentLocationBtn">⌖ Use my current location</button>
+                        <button class="primary-button full-button" id="findRouteBtn">Find best route <span>→</span></button>
+                        <p id="routeStatus" class="route-status">Choose an origin and destination to begin.</p>
+                        <div id="routeDetails"></div>
+                    </div>
+
+                    <div class="route-map-wrap">
+                        <div id="routeMap"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CITIZEN REPORTS -->
+            <section class="page-section" id="reports">
+                <div class="page-intro">
+                    <p class="eyebrow">COMMUNITY PARTICIPATION</p>
+                    <h2>Citizen Reports</h2>
+                    <p class="muted">Submit a local issue to keep the city informed.</p>
+                </div>
+
+                <div class="two-column report-layout">
+                    <form class="panel report-form" id="reportForm">
+                        <div class="panel-heading"><div><p class="eyebrow">NEW SUBMISSION</p><h3>Report an Issue</h3></div></div>
+                        <label for="reportType">Issue category</label>
+                        <select id="reportType" required>
+                            <option value="">Select category</option>
+                            <option>Traffic congestion</option>
+                            <option>Road damage / pothole</option>
+                            <option>Streetlight issue</option>
+                            <option>Waste management</option>
+                            <option>Water logging</option>
+                            <option>Public safety</option>
+                            <option>Other</option>
+                        </select>
+                        <label for="reportLocation">Location</label>
+                        <input id="reportLocation" type="text" placeholder="Enter area or landmark" required maxlength="150">
+                        <label for="reportDescription">Description</label>
+                        <textarea id="reportDescription" rows="5" placeholder="Describe the issue..." required maxlength="1000"></textarea>
+                        <label for="reportPriority">Priority</label>
+                        <select id="reportPriority">
+                            <option>Normal</option><option>High</option><option>Urgent</option>
+                        </select>
+                        <button class="primary-button full-button" type="submit">Submit report →</button>
+                        <p class="form-note">Demo mode: reports are stored in this browser only. They are not sent to city authorities.</p>
+                        <p id="reportMessage" class="route-status" aria-live="polite"></p>
+                    </form>
+
+                    <div class="panel">
+                        <div class="panel-heading"><div><p class="eyebrow">COMMUNITY INPUT</p><h3>Submitted Reports</h3></div><span class="count-badge" id="reportCount">0</span></div>
+                        <div id="reportsList" class="reports-list"><div class="empty-state">No reports submitted yet.</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NEARBY SERVICES -->
+            <section class="page-section" id="nearby">
+                <div class="page-intro">
+                    <p class="eyebrow">LOCAL DISCOVERY</p>
+                    <h2>Nearby Services</h2>
+                    <p class="muted">Search for useful places around Bengaluru.</p>
+                </div>
+
+                <div class="panel nearby-search-panel">
+                    <form id="nearbySearchForm" class="nearby-search">
+                        <input id="nearbyQuery" type="search" placeholder="Search hospitals, petrol stations, restaurants, ATMs..." required maxlength="150">
+                        <button class="primary-button" type="submit">Search places →</button>
+                    </form>
+                    <p id="nearbyStatus" class="route-status">Search for a place or service in Bengaluru.</p>
+                </div>
+                <div id="nearbyResults" class="nearby-grid"></div>
+            </section>
+
+            <!-- ANALYTICS -->
+            <section class="page-section" id="analytics">
+                <div class="page-intro">
+                    <p class="eyebrow">DATA INSIGHTS</p>
+                    <h2>City Analytics</h2>
+                    <p class="muted">A snapshot of the latest traffic incidents returned by the live service.</p>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card"><div class="stat-top"><span>Total incidents</span><span class="stat-icon red">⚠</span></div><strong id="analyticsTotal">--</strong><small>Current provider response</small></article>
+                    <article class="stat-card"><div class="stat-top"><span>Traffic jams</span><span class="stat-icon orange">⌁</span></div><strong id="analyticsJams">--</strong><small>Current provider response</small></article>
+                    <article class="stat-card"><div class="stat-top"><span>Road closures</span><span class="stat-icon red">⊘</span></div><strong id="analyticsClosures">--</strong><small>Current provider response</small></article>
+                    <article class="stat-card"><div class="stat-top"><span>Road works</span><span class="stat-icon blue">⚒</span></div><strong id="analyticsWorks">--</strong><small>Current provider response</small></article>
+                </div>
+
+                <div class="two-column analytics-grid">
+                    <article class="panel">
+                        <div class="panel-heading"><div><p class="eyebrow">INCIDENT DISTRIBUTION</p><h3>Traffic Categories</h3></div></div>
+                        <div class="chart-container"><canvas id="incidentChart"></canvas></div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-heading"><div><p class="eyebrow">LIVE SNAPSHOT</p><h3>Incident Breakdown</h3></div></div>
+                        <div id="analyticsBreakdown" class="breakdown-list"></div>
+                    </article>
+                </div>
+                <p class="form-note">This is live snapshot analytics, not historical monthly analysis or a machine-learning traffic prediction.</p>
+            </section>
+
+            <!-- ALERTS -->
+            <section class="page-section" id="alerts">
+                <div class="page-intro">
+                    <p class="eyebrow">CITY NOTIFICATIONS</p>
+                    <h2>City Alerts</h2>
+                    <p class="muted">Review traffic incidents from the latest provider response.</p>
+                </div>
+                <div class="panel">
+                    <div class="panel-heading"><div><p class="eyebrow">LATEST PROVIDER DATA</p><h3>Traffic Alerts</h3></div><button class="outline-button" id="alertsRefreshBtn">Refresh alerts</button></div>
+                    <div id="alertsList" class="alerts-list"><div class="empty-state">Loading alerts...</div></div>
+                </div>
+            </section>
+
+            <footer class="main-footer">
+                <span>SMART CITY INTELLIGENCE · BENGALURU</span>
+                <span>Data availability depends on connected services.</span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
